@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroJob - Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style> 
+        body { font-family: 'Arial', sans-serif; background-color: #0f172a; color: white; margin: 0; } 
+        .hide { display: none !important; }
+        
+        /* Custom Smooth Scrollbar for Admin */
+        .admin-scroll { max-height: calc(100vh - 240px); overflow-y: auto; padding-right: 10px; }
+        .admin-scroll::-webkit-scrollbar { width: 8px; }
+        .admin-scroll::-webkit-scrollbar-track { background: #1e293b; border-radius: 10px; }
+        .admin-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        .admin-scroll::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 transition-all" id="body-container">
+
+    <!-- ================= LOGIN SECTION ================= -->
+    <div id="admin-login-section" class="w-full max-w-md bg-gray-800 p-8 rounded-2xl shadow-2xl border-t-4 border-blue-500">
+        <h2 class="text-2xl font-black text-center mb-6 text-white"><i class="fas fa-user-shield text-blue-400"></i> Admin Login</h2>
+        <input type="email" id="admin-email" placeholder="Admin Email" class="w-full bg-gray-900 border border-gray-700 text-white p-3.5 rounded-lg outline-none focus:border-blue-500 mb-4 transition">
+        <input type="password" id="admin-password" placeholder="Password" class="w-full bg-gray-900 border border-gray-700 text-white p-3.5 rounded-lg outline-none focus:border-blue-500 mb-4 transition">
+        <button id="admin-login-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-lg shadow-lg active:scale-95 transition text-lg">Login to Dashboard</button>
+    </div>
+
+    <!-- ================= DASHBOARD SECTION ================= -->
+    <div id="admin-dashboard-section" class="hide w-full max-w-6xl mx-auto h-[95vh] flex flex-col">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4 bg-gray-800 p-4 rounded-xl border border-gray-700 shadow-lg shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg"><i class="fas fa-bolt text-white"></i></div>
+                <h1 class="text-xl font-black text-white tracking-wider">Admin Control</h1>
+            </div>
+            <button id="admin-logout-btn" class="bg-red-600 hover:bg-red-500 px-5 py-2 rounded-lg font-bold shadow-lg text-sm active:scale-95 transition"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 shrink-0">
+            <button id="tab-settings" class="bg-gray-700 hover:bg-yellow-600 text-gray-200 hover:text-white px-4 py-3 rounded-xl font-bold shadow transition border border-gray-600"><i class="fas fa-cog"></i> Settings</button>
+            <button id="tab-jobs" class="bg-gray-700 hover:bg-purple-600 text-gray-200 hover:text-white px-4 py-3 rounded-xl font-bold shadow transition border border-gray-600"><i class="fas fa-briefcase"></i> Jobs List</button>
+            <button id="tab-dep" class="bg-gray-700 hover:bg-green-600 text-gray-200 hover:text-white px-4 py-3 rounded-xl font-bold shadow transition border border-gray-600"><i class="fas fa-download"></i> Deposits</button>
+            <button id="tab-with" class="bg-gray-700 hover:bg-red-600 text-gray-200 hover:text-white px-4 py-3 rounded-xl font-bold shadow transition border border-gray-600"><i class="fas fa-upload"></i> Withdraws</button>
+            <button id="tab-users" class="bg-gray-700 hover:bg-blue-600 text-gray-200 hover:text-white px-4 py-3 rounded-xl font-bold shadow transition border border-gray-600"><i class="fas fa-users"></i> Users</button>
+        </div>
+
+        <div class="bg-gray-800 p-6 rounded-2xl shadow-2xl border border-gray-700 flex-1 overflow-hidden flex flex-col">
+            
+            <!-- 1. Settings Tab -->
+            <div id="sec-settings" class="flex flex-col h-full">
+                <h2 class="text-xl font-bold mb-6 text-yellow-400 border-b border-gray-700 pb-3"><i class="fas fa-sliders-h"></i> App Configuration</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-900 p-5 rounded-xl border border-gray-700 shadow-inner">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Job Post Fee (৳)</label>
+                        <input type="number" id="set-fee" class="w-full bg-gray-800 border border-gray-600 p-3.5 rounded-lg text-yellow-400 font-bold outline-none text-lg">
+                    </div>
+                    <div class="bg-gray-900 p-5 rounded-xl border border-gray-700 shadow-inner">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Minimum Withdraw (৳)</label>
+                        <input type="number" id="set-min-with" class="w-full bg-gray-800 border border-gray-600 p-3.5 rounded-lg text-red-400 font-bold outline-none text-lg">
+                    </div>
+                    <div class="bg-gray-900 p-5 rounded-xl border border-gray-700 shadow-inner">
+                        <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Minimum Deposit (৳)</label>
+                        <input type="number" id="set-min-dep" class="w-full bg-gray-800 border border-gray-600 p-3.5 rounded-lg text-green-400 font-bold outline-none text-lg">
+                    </div>
+                </div>
+                <button id="save-settings-btn" class="mt-6 bg-yellow-600 hover:bg-yellow-500 text-white font-black py-4 px-8 rounded-xl shadow-lg active:scale-95 transition w-max"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+
+            <!-- 2. Jobs Tab -->
+            <div id="sec-jobs" class="hide flex flex-col h-full">
+                <h2 class="text-xl font-bold mb-4 text-purple-400 border-b border-gray-700 pb-3"><i class="fas fa-list"></i> Manage All Jobs</h2>
+                <div id="list-jobs" class="space-y-3 admin-scroll"></div>
+            </div>
+
+            <!-- 3. Deposits Tab -->
+            <div id="sec-dep" class="hide flex flex-col h-full">
+                <h2 class="text-xl font-bold mb-4 text-green-400 border-b border-gray-700 pb-3"><i class="fas fa-hand-holding-usd"></i> Pending Deposits</h2>
+                <div id="list-dep" class="space-y-3 admin-scroll"></div>
+            </div>
+
+            <!-- 4. Withdrawals Tab -->
+            <div id="sec-with" class="hide flex flex-col h-full">
+                <h2 class="text-xl font-bold mb-4 text-red-400 border-b border-gray-700 pb-3"><i class="fas fa-money-bill-wave"></i> Pending Withdrawals</h2>
+                <div id="list-with" class="space-y-3 admin-scroll"></div>
+            </div>
+
+            <!-- 5. Users Tab -->
+            <div id="sec-users" class="hide flex flex-col h-full">
+                <h2 class="text-xl font-bold mb-4 text-blue-400 border-b border-gray-700 pb-3"><i class="fas fa-users-cog"></i> Manage Users</h2>
+                <div id="list-users" class="space-y-3 admin-scroll"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase System -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // === আপনার ফায়ারবেস কনফিগারেশন ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyDu3rJshL52p3ZuM6zt-QsvbCR_dXrq8XQ",
+            authDomain: "e-commerce-410c9.firebaseapp.com",
+            databaseURL: "https://e-commerce-410c9-default-rtdb.firebaseio.com",
+            projectId: "e-commerce-410c9",
+            storageBucket: "e-commerce-410c9.firebasestorage.app",
+            messagingSenderId: "802568083389",
+            appId: "1:802568083389:web:13aa9cbdfd08131ac124d4"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Authentication Control
+        document.getElementById('admin-login-btn').addEventListener('click', async () => {
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value.trim();
+            try { await signInWithEmailAndPassword(auth, email, password); } catch(e) { alert("Login Failed: " + e.message); }
+        });
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => { await signOut(auth); window.location.reload(); });
+
+        onAuthStateChanged(auth, (user) => {
+            if(user) {
+                document.getElementById('admin-login-section').classList.add('hide');
+                document.getElementById('admin-dashboard-section').classList.remove('hide');
+                document.getElementById('body-container').classList.remove('items-center', 'justify-center');
+                loadAllData();
+            } else {
+                document.getElementById('admin-login-section').classList.remove('hide');
+                document.getElementById('admin-dashboard-section').classList.add('hide');
+            }
+        });
+
+        // Tab Navigation
+        const tabs =['sec-settings', 'sec-jobs', 'sec-dep', 'sec-with', 'sec-users'];
+        function showTab(id) { tabs.forEach(t => document.getElementById(t).classList.add('hide')); document.getElementById(id).classList.remove('hide'); }
+        document.getElementById('tab-settings').addEventListener('click', () => showTab('sec-settings'));
+        document.getElementById('tab-jobs').addEventListener('click', () => showTab('sec-jobs'));
+        document.getElementById('tab-dep').addEventListener('click', () => showTab('sec-dep'));
+        document.getElementById('tab-with').addEventListener('click', () => showTab('sec-with'));
+        document.getElementById('tab-users').addEventListener('click', () => showTab('sec-users'));
+
+        function loadAllData() {
+            // ================= 1. Settings Setup =================
+            onSnapshot(doc(db, "settings", "appSettings"), (snap) => {
+                if(snap.exists()) {
+                    const d = snap.data();
+                    document.getElementById('set-fee').value = d.jobPostFee || 5;
+                    document.getElementById('set-min-with').value = d.minWithdraw || 700;
+                    document.getElementById('set-min-dep').value = d.minDeposit || 100;
+                }
+            });
+
+            document.getElementById('save-settings-btn').addEventListener('click', async () => {
+                const fee = parseFloat(document.getElementById('set-fee').value) || 5;
+                const minW = parseFloat(document.getElementById('set-min-with').value) || 700;
+                const minD = parseFloat(document.getElementById('set-min-dep').value) || 100;
+                const btn = document.getElementById('save-settings-btn');
+                btn.innerText = "Saving...";
+                try {
+                    await setDoc(doc(db, "settings", "appSettings"), { jobPostFee: fee, minWithdraw: minW, minDeposit: minD });
+                    alert("App Settings Updated Successfully!");
+                } catch(e) { alert(e.message); }
+                btn.innerHTML = `<i class="fas fa-save"></i> Save Changes`;
+            });
+
+            // ================= 2. Load Jobs =================
+            onSnapshot(collection(db, "jobs"), (snap) => {
+                let html = "";
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    html += `<div class="bg-gray-900 p-4 rounded-xl flex justify-between items-center border border-gray-700 shadow-sm hover:bg-gray-800 transition">
+                        <div>
+                            <p class="font-black text-purple-400 text-lg">${d.category} <span class="bg-purple-900/50 text-purple-200 px-2 py-0.5 rounded text-xs ml-2 border border-purple-700">৳${d.payout}</span></p>
+                            <p class="text-xs text-gray-400 mt-1"><i class="fas fa-users"></i> Status: ${d.completedWorkers || 0} / ${d.requiredWorkers} Done</p>
+                            <p class="text-[11px] text-gray-500 mt-1 font-mono">Employer: ${d.employerEmail}</p>
+                        </div>
+                        <button class="btn-del-job bg-red-600/20 text-red-500 hover:bg-red-600 hover:text-white px-4 py-2 rounded-lg font-bold transition active:scale-95 border border-red-500" data-id="${docSnap.id}"><i class="fas fa-trash-alt"></i> Delete</button>
+                    </div>`;
+                });
+                document.getElementById('list-jobs').innerHTML = html || "<div class='text-center py-10 text-gray-500'><i class='fas fa-folder-open text-4xl mb-2 opacity-50'></i><p>No Active Jobs</p></div>";
+            });
+
+            document.getElementById('list-jobs').addEventListener('click', async (e) => {
+                if(e.target.closest('.btn-del-job')) {
+                    if(confirm("Are you sure you want to permanently delete this job?")) {
+                        try { await deleteDoc(doc(db, "jobs", e.target.closest('.btn-del-job').dataset.id)); } catch(err){}
+                    }
+                }
+            });
+
+            // ================= 3. Load Deposits =================
+            onSnapshot(collection(db, "deposits"), (snap) => {
+                let html = ""; snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    if(d.status === "pending") {
+                        html += `<div class="bg-gradient-to-r from-gray-900 to-gray-800 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center border border-green-900/50 shadow-md mb-3">
+                            <div class="mb-3 sm:mb-0">
+                                <p class="text-green-400 font-black text-2xl">৳${d.amount}</p>
+                                <p class="text-sm text-gray-300 font-mono mt-1 bg-black/50 px-2 py-1 rounded inline-block border border-gray-700">TRX: ${d.trxId}</p>
+                                <p class="text-xs text-gray-500 mt-2">${d.email}</p>
+                            </div>
+                            <button class="btn-acc-dep w-full sm:w-auto bg-green-600 hover:bg-green-500 px-6 py-3 rounded-xl font-black text-white shadow-lg active:scale-95 transition" data-id="${docSnap.id}" data-uid="${d.employerId}" data-amt="${d.amount}"><i class="fas fa-check-circle"></i> Accept & Add Money</button>
+                        </div>`;
+                    }
+                }); document.getElementById('list-dep').innerHTML = html || "<div class='text-center py-10 text-gray-500'><i class='fas fa-box-open text-4xl mb-2 opacity-50'></i><p>No Pending Deposits</p></div>";
+            });
+
+            document.getElementById('list-dep').addEventListener('click', async (e) => {
+                if(e.target.closest('.btn-acc-dep')) {
+                    const btn = e.target.closest('.btn-acc-dep');
+                    const amt = parseFloat(btn.dataset.amt);
+                    const uid = btn.dataset.uid;
+                    const docId = btn.dataset.id;
+
+                    if(confirm(`Do you want to add ৳${amt} to this user's account?`)) {
+                        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Wait...`;
+                        try {
+                            await runTransaction(db, async (t) => {
+                                const uRef = doc(db, "users", uid);
+                                const uDoc = await t.get(uRef);
+                                if(!uDoc.exists()) throw "User document not found!";
+                                
+                                const currentBal = parseFloat(uDoc.data().depositBalance) || 0;
+                                const newBal = currentBal + amt;
+                                
+                                t.update(uRef, { depositBalance: newBal });
+                                t.update(doc(db, "deposits", docId), { status: "accepted" });
+                            });
+                            alert(`Success! ৳${amt} added to user.`);
+                        } catch(error) { 
+                            alert("Transaction Failed! Firebase rules might be blocking it. Error: " + error);
+                            btn.innerHTML = `<i class="fas fa-check-circle"></i> Accept & Add Money`;
+                        }
+                    }
+                }
+            });
+
+            // ================= 4. Load Withdrawals =================
+            onSnapshot(collection(db, "withdrawals"), (snap) => {
+                let html = ""; snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    if(d.status === "pending") {
+                        html += `<div class="bg-gradient-to-r from-gray-900 to-gray-800 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center border border-red-900/50 shadow-md mb-3">
+                            <div class="mb-3 sm:mb-0">
+                                <p class="text-red-400 font-black text-2xl">৳${d.amount}</p>
+                                <p class="text-sm text-gray-300 font-mono mt-1 bg-black/50 px-2 py-1 rounded inline-block border border-gray-700">${d.method}: ${d.accountNo}</p>
+                                <p class="text-xs text-gray-500 mt-2">${d.email}</p>
+                            </div>
+                            <button class="btn-acc-with w-full sm:w-auto bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-black text-white shadow-lg active:scale-95 transition" data-id="${docSnap.id}"><i class="fas fa-paper-plane"></i> Mark Paid</button>
+                        </div>`;
+                    }
+                }); document.getElementById('list-with').innerHTML = html || "<div class='text-center py-10 text-gray-500'><i class='fas fa-box-open text-4xl mb-2 opacity-50'></i><p>No Pending Withdrawals</p></div>";
+            });
+
+            document.getElementById('list-with').addEventListener('click', async (e) => {
+                if(e.target.closest('.btn-acc-with')) {
+                    const btn = e.target.closest('.btn-acc-with');
+                    if(confirm("Have you sent the money to the user? Click OK to mark as Paid.")) {
+                        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving...`;
+                        try {
+                            // মূল পরিবর্তন এখানে: status "accepted" এর পরিবর্তে "paid" করা হয়েছে
+                            await updateDoc(doc(db, "withdrawals", btn.dataset.id), { status: "paid" });
+                            alert("Withdrawal marked as Paid successfully!");
+                        } catch(error) { 
+                            alert("Failed: " + error); 
+                            btn.innerHTML = `<i class="fas fa-paper-plane"></i> Mark Paid`;
+                        }
+                    }
+                }
+            });
+
+            // ================= 5. Load Users =================
+            onSnapshot(collection(db, "users"), (snap) => {
+                let html = ""; snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    const btnClass = d.isBanned ? 'bg-green-600 hover:bg-green-500' : 'bg-yellow-600 hover:bg-yellow-500';
+                    const btnText = d.isBanned ? '<i class="fas fa-unlock"></i> Unban' : '<i class="fas fa-ban"></i> Ban';
+                    const isBannedData = d.isBanned ? 'true' : 'false';
+                    const userIP = d.ipAddress ? d.ipAddress : 'Unknown';
+
+                    html += `<div class="bg-gray-900 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center border border-gray-700 shadow mb-3 hover:bg-gray-800 transition">
+                        <div class="mb-3 sm:mb-0">
+                            <p class="font-bold text-white text-lg">${d.name} <span class="text-[10px] bg-blue-900 text-blue-200 px-2 py-0.5 rounded-full uppercase ml-1">${d.role}</span></p>
+                            <p class="text-xs text-gray-400 mt-1.5"><span class="text-blue-300 font-bold">Earn: ৳${(d.earningBalance || 0).toFixed(2)}</span> | <span class="text-green-300 font-bold">Dep: ৳${(d.depositBalance || 0).toFixed(2)}</span></p>
+                            <p class="text-xs text-yellow-500 font-bold mt-1.5 tracking-wide bg-black/40 px-2 py-1 rounded inline-block"><i class="fas fa-network-wired"></i> IP: ${userIP}</p>
+                        </div>
+                        <div class="flex flex-row gap-2 w-full sm:w-auto">
+                            <button class="btn-ban flex-1 sm:flex-none ${btnClass} px-5 py-2.5 rounded-lg text-sm font-bold shadow active:scale-95 transition" data-id="${docSnap.id}" data-banned="${isBannedData}">${btnText}</button>
+                            <button class="btn-del-user flex-1 sm:flex-none bg-red-800 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow active:scale-95 transition border border-red-600" data-id="${docSnap.id}"><i class="fas fa-trash-alt"></i> Delete</button>
+                        </div>
+                    </div>`;
+                }); document.getElementById('list-users').innerHTML = html || "<p class='text-gray-500 text-center mt-5'>No users found.</p>";
+            });
+
+            document.getElementById('list-users').addEventListener('click', async (e) => {
+                // Ban/Unban Logic
+                if(e.target.closest('.btn-ban')) {
+                    const btn = e.target.closest('.btn-ban');
+                    const isCurrentlyBanned = btn.dataset.banned === 'true';
+                    const actionText = isCurrentlyBanned ? "Unban this user so they can login again?" : "Ban this user from logging in?";
+                    
+                    if(confirm(actionText)) {
+                        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+                        try { await updateDoc(doc(db, "users", btn.dataset.id), { isBanned: !isCurrentlyBanned }); } catch(err){}
+                    }
+                }
+                
+                // Delete User Logic
+                if(e.target.closest('.btn-del-user')) {
+                    const btn = e.target.closest('.btn-del-user');
+                    if(confirm("Are you sure you want to completely DELETE this user? This action cannot be undone and will remove their data from the database.")) {
+                        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`;
+                        try { 
+                            await deleteDoc(doc(db, "users", btn.dataset.id)); 
+                        } catch(err){
+                            alert("Error deleting user: " + err.message);
+                            btn.innerHTML = `<i class="fas fa-trash-alt"></i> Delete`;
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
